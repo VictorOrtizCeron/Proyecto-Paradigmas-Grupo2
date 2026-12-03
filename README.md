@@ -88,6 +88,22 @@ Al iniciar, el sistema carga 3 colaboradores (Ana Mora, Luis Vargas y Sofía Jim
 | P10 | Reabrir una entrega ENTREGADA | "Cambio de estado no permitido" |
 | P11 | Despachar sin responsable | "Asigne un responsable antes de despachar" |
 
+### Pruebas en la interfaz gráfica
+
+Además de los casos por consola, se verificó el funcionamiento en la ventana principal (ver capturas más abajo).
+
+| Prueba | Acción | Resultado obtenido |
+|--------|--------|--------------------|
+| Carga inicial | Abrir el programa | La tabla muestra las 10 entregas de prueba |
+| Ordenar por prioridad | Botón "Ordenar por prioridad" | Se ocultan las entregas cerradas y E01 queda primero |
+| Asignar responsable | Seleccionar E10 y "Asignar responsable" | Se asigna a C03 - Sofía Jiménez, la de menor carga |
+| Resumen del día | "Resumen del día" con 16/11/2026 | 5 entregas, 20 % de avance, E04 atrasada |
+| Filtro PENDIENTE | Elegir PENDIENTE en el filtro | Se muestran E01, E02, E03, E04, E05, E07 y E10 |
+| Filtro EN_RUTA | Elegir EN_RUTA en el filtro | Se muestra solo E06 |
+| Filtro ENTREGADA | Elegir ENTREGADA en el filtro | Se muestra solo E08 |
+| Filtro CANCELADA | Elegir CANCELADA en el filtro | Se muestra solo E09 |
+| Acción sin selección | Pulsar un botón sin seleccionar una entrega | "Seleccione una entrega de la tabla" |
+
 ## Capturas de pruebas
 
 ### Casos de prueba por consola (P1–P11)
@@ -124,12 +140,25 @@ Resumen del 16/11/2026 con totales por estado, avance, carga por responsable y e
 
 El filtro de la parte superior muestra solo las entregas en el estado elegido.
 
-| EN_RUTA | ENTREGADA | CANCELADA |
-|---|---|---|
-| ![Filtro EN_RUTA](capturas/filtro-en-ruta.png) | ![Filtro ENTREGADA](capturas/filtro-entregada.png) | ![Filtro CANCELADA](capturas/filtro-cancelada.png) |
+| PENDIENTE | EN_RUTA |
+|---|---|
+| ![Filtro PENDIENTE](capturas/filtro-pendiente.png) | ![Filtro EN_RUTA](capturas/filtro-en-ruta.png) |
+
+| ENTREGADA | CANCELADA |
+|---|---|
+| ![Filtro ENTREGADA](capturas/filtro-entregada.png) | ![Filtro CANCELADA](capturas/filtro-cancelada.png) |
 
 ### Validación en la interfaz
 
 Si se intenta una acción sin seleccionar una entrega, el sistema muestra un mensaje de error en lugar de fallar.
 
 ![Error de validación](capturas/error-validacion.png)
+
+## Pendiente por implementar
+
+El sistema cumple con los casos de prueba planteados, pero todavía tiene estas limitaciones:
+
+- **Persistencia de datos:** no hay base de datos ni archivos. Todo se guarda en memoria (listas dentro de `GestorEntregas`), así que al cerrar el programa se pierden los cambios y al abrirlo se vuelven a cargar los mismos datos de prueba.
+- **Asignación manual de responsable:** el botón "Asignar responsable" siempre elige automáticamente al colaborador con menor carga. No existe una forma de escoger a un colaborador específico para una entrega.
+- **Gestión de colaboradores:** los tres colaboradores están definidos en el código. El método `agregarColaborador()` existe, pero la interfaz no permite agregar, editar ni eliminar colaboradores.
+- **Fecha del sistema fija:** la fecha de referencia es el 16/11/2026 (`Main.HOY`) para coincidir con los datos de prueba. Para un uso real debería tomarse la fecha actual con `LocalDate.now()`.
