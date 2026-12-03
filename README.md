@@ -87,3 +87,41 @@ Al iniciar, el sistema carga 3 colaboradores (Ana Mora, Luis Vargas y Sofía Jim
 | P9 | Asignar cuando todos están llenos | "No hay colaboradores disponibles" |
 | P10 | Reabrir una entrega ENTREGADA | "Cambio de estado no permitido" |
 | P11 | Despachar sin responsable | "Asigne un responsable antes de despachar" |
+
+## Capturas de pruebas
+
+### Casos de prueba por consola (P1–P11)
+
+Salida de `java -cp out Pruebas`: los once casos producen el resultado esperado.
+
+![Pruebas por consola](capturas/pruebas-consola.png)
+
+### Ventana principal
+
+Al iniciar, la tabla muestra las 10 entregas de los datos de prueba.
+
+![Ventana principal](capturas/ventana-principal.png)
+
+### Ordenar por prioridad (P2)
+
+Solo se muestran las entregas abiertas, ordenadas por puntaje y, en empate, por fecha. E01 queda primero.
+
+![Ordenar por prioridad](capturas/ordenar-prioridad.png)
+
+### Asignar responsable (P3)
+
+La entrega se asigna automáticamente al colaborador con menor carga del día: C03 - Sofía Jiménez.
+
+![Asignar responsable](capturas/asignar-responsable.png)
+
+### Resumen del día (P5)
+
+Resumen del 16/11/2026 con totales por estado, avance, carga por responsable y entregas atrasadas. Se tomó después de la asignación anterior, por eso Sofía Jiménez ya aparece con una entrega.
+
+![Resumen del día](capturas/resumen-dia.png)
+
+### Validación en la interfaz
+
+Si se intenta una acción sin seleccionar una entrega, el sistema muestra un mensaje de error en lugar de fallar.
+
+![Error de validación](capturas/error-validacion.png)
