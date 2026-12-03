@@ -120,6 +120,14 @@ Resumen del 16/11/2026 con totales por estado, avance, carga por responsable y e
 
 ![Resumen del día](capturas/resumen-dia.png)
 
+### Filtrar por estado
+
+El filtro de la parte superior muestra solo las entregas en el estado elegido.
+
+| EN_RUTA | ENTREGADA | CANCELADA |
+|---|---|---|
+| ![Filtro EN_RUTA](capturas/filtro-en-ruta.png) | ![Filtro ENTREGADA](capturas/filtro-entregada.png) | ![Filtro CANCELADA](capturas/filtro-cancelada.png) |
+
 ### Validación en la interfaz
 
 Si se intenta una acción sin seleccionar una entrega, el sistema muestra un mensaje de error en lugar de fallar.
