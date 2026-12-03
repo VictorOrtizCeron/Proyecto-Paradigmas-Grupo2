@@ -1,0 +1,10 @@
+# Archivos compilados
+*.class
+out/
+
+# Documentos
+*.pdf
+
+# Sistema / editor
+.DS_Store
+.vscode/

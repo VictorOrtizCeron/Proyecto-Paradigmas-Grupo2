@@ -1,0 +1,89 @@
+# Sistema de Control de Entregas
+
+Aplicación de escritorio en Java (Swing) para registrar, priorizar, asignar y dar seguimiento a las entregas de una pequeña empresa de reparto.
+
+**Universidad Fidélitas** · Curso: Paradigmas de Programación · Tercer cuatrimestre de 2026
+**Profesor:** Bernardo Alonso Kinderson Rojas
+
+## Integrantes (Grupo 2)
+
+- José Daniel Ramírez Aguilar
+- Ezequiel Barboza Corrales
+- Víctor Andrés Ortiz Cerón
+- Sebastián Castillo Murillo
+- Esteban Abel Valverde Fallas
+
+## Funcionalidades
+
+- **Registrar entregas** con cliente, dirección, descripción, fecha (dd/mm/aaaa) y prioridad (ALTA, MEDIA, BAJA).
+- **Ver detalle** de una entrega, incluido si está atrasada.
+- **Asignar responsable** automáticamente: se elige al colaborador con menor carga en la fecha de la entrega, respetando su capacidad diaria.
+- **Cambiar estado** según las transiciones permitidas:
+  - PENDIENTE → EN_RUTA o CANCELADA
+  - EN_RUTA → ENTREGADA, PENDIENTE o CANCELADA
+  - ENTREGADA y CANCELADA son estados finales
+  - Una entrega no puede pasar a EN_RUTA sin responsable.
+- **Cambiar prioridad** y **reprogramar** entregas abiertas.
+- **Ordenar por prioridad** con un puntaje = peso de la prioridad (3/2/1) + urgencia (hoy o atrasada: 3, mañana: 2, después: 1). En caso de empate se ordena por la fecha más próxima.
+- **Filtrar por estado** las entregas de la tabla.
+- **Resumen del día**: totales por estado, porcentaje de avance, carga por responsable y lista de entregas atrasadas.
+- **Validaciones** con mensajes claros mediante `ValidacionException`.
+
+## Estructura del proyecto
+
+```
+src/
+├── Main.java                 Punto de entrada; carga los datos de prueba y abre la ventana
+├── VentanaPrincipal.java     Interfaz gráfica (JFrame) que delega las acciones al gestor
+├── GestorEntregas.java       Lógica principal: registro, asignación, estados y consultas
+├── Entrega.java              Entidad entrega y cálculo de puntaje
+├── Colaborador.java          Colaborador con capacidad diaria
+├── EstadoEntrega.java        Enum de estados y transiciones permitidas
+├── Prioridad.java            Enum de prioridades con su peso
+├── ComparadorPrioridad.java  Comparator usado para ordenar por prioridad
+├── ResumenDiario.java        Cálculo del resumen de un día
+├── Formato.java              Lectura y formato de fechas dd/mm/aaaa
+├── ValidacionException.java  Excepción para errores de validación
+└── Pruebas.java              Casos de prueba P1–P11 por consola
+```
+
+## Requisitos
+
+- Java 17 o superior (JDK).
+
+## Cómo ejecutar
+
+Desde la raíz del proyecto:
+
+```bash
+javac -d out src/*.java
+java -cp out Main
+```
+
+Para ejecutar los casos de prueba por consola:
+
+```bash
+java -cp out Pruebas
+```
+
+> **Nota:** la fecha del sistema está fijada en el 16/11/2026 (`Main.HOY`) para que coincida con los datos de prueba del documento del proyecto.
+
+## Datos de prueba
+
+Al iniciar, el sistema carga 3 colaboradores (Ana Mora, Luis Vargas y Sofía Jiménez) y 10 entregas de ejemplo en distintos estados y prioridades.
+
+## Casos de prueba
+
+| Caso | Descripción | Resultado esperado |
+|------|-------------|--------------------|
+| P1 | Registrar una entrega válida | Se crea E11 en estado PENDIENTE y sin responsable |
+| P2 | Listar ordenadas por prioridad | E01 encabeza la lista con puntaje 6 |
+| P3 | Asignar responsable a E01 | Se asigna a C03 (Sofía Jiménez), la de menor carga |
+| P4 | Pasar E02 a EN_RUTA | Cambio aceptado |
+| P5 | Resumen del 16/11/2026 | 5 entregas, 20 % de avance, E04 atrasada |
+| P6 | Registrar sin cliente | "Cliente y dirección son obligatorios" |
+| P7 | Registrar con fecha pasada | "La fecha debe ser hoy o posterior" |
+| P8 | Fecha inexistente (31/02/2026) | "Fecha inválida: use el formato dd/mm/aaaa" |
+| P9 | Asignar cuando todos están llenos | "No hay colaboradores disponibles" |
+| P10 | Reabrir una entrega ENTREGADA | "Cambio de estado no permitido" |
+| P11 | Despachar sin responsable | "Asigne un responsable antes de despachar" |
