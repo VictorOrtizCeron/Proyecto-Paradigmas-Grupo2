@@ -40,6 +40,16 @@ public class GestorEntregas {
         if (fecha == null || fecha.isBefore(hoy)) {
             throw new ValidacionException("La fecha debe ser hoy o posterior");
         }
+        // Si la entrega ya tiene responsable y se mueve a otro dia, se revisa
+        // que esa persona todavia tenga espacio en la nueva fecha.
+        // Se usa la misma regla de capacidad que al asignar un responsable.
+        Colaborador responsable = e.getResponsable();
+        if (responsable != null && !fecha.equals(e.getFechaProgramada())) {
+            int cargaNuevaFecha = cargaDe(responsable, fecha);
+            if (!responsable.tieneCapacidad(cargaNuevaFecha)) {
+                throw new ValidacionException("El responsable no tiene espacio en la nueva fecha");
+            }
+        }
         e.setFechaProgramada(fecha);
     }
 
