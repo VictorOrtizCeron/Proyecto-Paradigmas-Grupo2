@@ -28,12 +28,13 @@ Aplicación de escritorio en Java (Swing) para registrar, priorizar, asignar y d
 - **Filtrar por estado** las entregas de la tabla.
 - **Resumen del día**: totales por estado, porcentaje de avance, carga por responsable y lista de entregas atrasadas.
 - **Validaciones** con mensajes claros mediante `ValidacionException`.
+- **Persistencia en archivos CSV**: los colaboradores y las entregas se guardan después de cada cambio, por lo que se conservan al cerrar y volver a abrir el programa.
 
 ## Estructura del proyecto
 
 ```
 src/
-├── Main.java                 Punto de entrada; carga los datos de prueba y abre la ventana
+├── Main.java                 Punto de entrada; carga los datos guardados (o los de prueba) y abre la ventana
 ├── VentanaPrincipal.java     Interfaz gráfica (JFrame) que delega las acciones al gestor
 ├── GestorEntregas.java       Lógica principal: registro, asignación, estados y consultas
 ├── Entrega.java              Entidad entrega y cálculo de puntaje
@@ -43,6 +44,7 @@ src/
 ├── ComparadorPrioridad.java  Comparator usado para ordenar por prioridad
 ├── ResumenDiario.java        Cálculo del resumen de un día
 ├── Formato.java              Lectura y formato de fechas dd/mm/aaaa
+├── PersistenciaCSV.java      Guarda y lee los datos en archivos CSV
 ├── ValidacionException.java  Excepción para errores de validación
 └── Pruebas.java              Casos de prueba P1–P11 por consola
 ```
@@ -70,7 +72,24 @@ java -cp out Pruebas
 
 ## Datos de prueba
 
-Al iniciar, el sistema carga 3 colaboradores (Ana Mora, Luis Vargas y Sofía Jiménez) y 10 entregas de ejemplo en distintos estados y prioridades.
+La primera vez que se abre el programa se cargan 3 colaboradores (Ana Mora, Luis Vargas y Sofía Jiménez) y 10 entregas de ejemplo en distintos estados y prioridades.
+
+## Persistencia de datos (CSV)
+
+Los datos se guardan en la carpeta `datos/`, que se crea en la carpeta desde donde se ejecuta el programa:
+
+- `datos/colaboradores.csv`: id, nombre y capacidad diaria.
+- `datos/entregas.csv`: id, cliente, dirección, descripción, fecha, prioridad, estado y responsable.
+
+Funcionamiento:
+
+- **Primera ejecución:** si la carpeta `datos/` no existe, se cargan los datos de prueba y se crean los archivos.
+- **Siguientes ejecuciones:** se cargan los datos guardados.
+- **Cada cambio** (registrar, asignar, cambiar estado, cambiar prioridad o reprogramar) se guarda de inmediato.
+- Si un archivo tiene un dato incorrecto, el programa muestra el archivo y la línea con el error y no se abre, para no trabajar con información incompleta.
+- Para **volver a los datos de prueba**, cierre el programa y elimine la carpeta `datos/`.
+
+Se usan solo clases estándar de Java (`java.nio.file`), sin bibliotecas externas. La clase `Pruebas` no lee ni escribe archivos: siempre trabaja con los datos de prueba.
 
 ## Casos de prueba
 
@@ -158,7 +177,6 @@ Si se intenta una acción sin seleccionar una entrega, el sistema muestra un men
 
 El sistema cumple con los casos de prueba planteados, pero todavía tiene estas limitaciones:
 
-- **Persistencia de datos:** no hay base de datos ni archivos. Todo se guarda en memoria (listas dentro de `GestorEntregas`), así que al cerrar el programa se pierden los cambios y al abrirlo se vuelven a cargar los mismos datos de prueba.
 - **Asignación manual de responsable:** el botón "Asignar responsable" siempre elige automáticamente al colaborador con menor carga. No existe una forma de escoger a un colaborador específico para una entrega.
 - **Gestión de colaboradores:** los tres colaboradores están definidos en el código. El método `agregarColaborador()` existe, pero la interfaz no permite agregar, editar ni eliminar colaboradores.
 - **Fecha del sistema fija:** la fecha de referencia es el 16/11/2026 (`Main.HOY`) para coincidir con los datos de prueba. Para un uso real debería tomarse la fecha actual con `LocalDate.now()`.
