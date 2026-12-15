@@ -23,7 +23,7 @@ Aplicación de escritorio en Java (Swing) para registrar, priorizar, asignar y d
   - EN_RUTA → ENTREGADA, PENDIENTE o CANCELADA
   - ENTREGADA y CANCELADA son estados finales
   - Una entrega no puede pasar a EN_RUTA sin responsable.
-- **Cambiar prioridad** y **reprogramar** entregas abiertas.
+- **Cambiar prioridad** y **reprogramar** entregas abiertas. Al reprogramar una entrega que ya tiene responsable, se verifica que esa persona tenga capacidad en la nueva fecha; si no, se muestra "El responsable no tiene espacio en la nueva fecha".
 - **Ordenar por prioridad** con un puntaje = peso de la prioridad (3/2/1) + urgencia (hoy o atrasada: 3, mañana: 2, después: 1). En caso de empate se ordena por la fecha más próxima.
 - **Filtrar por estado** las entregas de la tabla.
 - **Resumen del día**: totales por estado, porcentaje de avance, carga por responsable y lista de entregas atrasadas.
@@ -113,7 +113,7 @@ Además de los casos por consola, se verificó el funcionamiento en la ventana p
 
 | Prueba | Acción | Resultado obtenido |
 |--------|--------|--------------------|
-| Carga inicial | Abrir el programa | La tabla muestra las 10 entregas de prueba |
+| Carga inicial | Abrir el programa por primera vez (sin carpeta `datos/`) | La tabla muestra las 10 entregas de prueba |
 | Ordenar por prioridad | Botón "Ordenar por prioridad" | Se ocultan las entregas cerradas y E01 queda primero |
 | Asignar responsable | Seleccionar E10 y "Asignar responsable" | Se asigna a C03 - Sofía Jiménez, la de menor carga |
 | Resumen del día | "Resumen del día" con 16/11/2026 | 5 entregas, 20 % de avance, E04 atrasada |
@@ -178,5 +178,5 @@ Si se intenta una acción sin seleccionar una entrega, el sistema muestra un men
 El sistema cumple con los casos de prueba planteados, pero todavía tiene estas limitaciones:
 
 - **Asignación manual de responsable:** el botón "Asignar responsable" siempre elige automáticamente al colaborador con menor carga. No existe una forma de escoger a un colaborador específico para una entrega.
-- **Gestión de colaboradores:** los tres colaboradores están definidos en el código. El método `agregarColaborador()` existe, pero la interfaz no permite agregar, editar ni eliminar colaboradores.
+- **Gestión de colaboradores:** los colaboradores se guardan en `datos/colaboradores.csv`, pero la interfaz no permite agregar, editar ni eliminar colaboradores. Los tres iniciales vienen de los datos de prueba, y la única forma de cambiarlos es editar el archivo CSV a mano.
 - **Fecha del sistema fija:** la fecha de referencia es el 16/11/2026 (`Main.HOY`) para coincidir con los datos de prueba. Para un uso real debería tomarse la fecha actual con `LocalDate.now()`.
