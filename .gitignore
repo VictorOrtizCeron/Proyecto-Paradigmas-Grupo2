@@ -2,6 +2,9 @@
 *.class
 out/
 
+# Datos guardados por el programa (se crean al ejecutarlo)
+datos/
+
 # Documentos
 *.pdf
 

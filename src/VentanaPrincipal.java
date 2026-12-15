@@ -1,19 +1,22 @@
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 
 public class VentanaPrincipal extends JFrame {
     private GestorEntregas gestor;
+    private PersistenciaCSV archivo; // guarda los cambios en los archivos CSV
     private JTable tablaEntregas;
     private DefaultTableModel modelo;
     private JComboBox<String> filtro;
     private boolean ordenado = false;
 
-    public VentanaPrincipal(GestorEntregas gestor) {
+    public VentanaPrincipal(GestorEntregas gestor, PersistenciaCSV archivo) {
         super("Sistema de Control de Entregas");
         this.gestor = gestor;
+        this.archivo = archivo;
 
         modelo = new DefaultTableModel(
                 new String[]{"ID", "Cliente", "Dirección", "Fecha", "Prioridad", "Estado", "Responsable"}, 0) {
@@ -90,6 +93,16 @@ public class VentanaPrincipal extends JFrame {
         JOptionPane.showMessageDialog(this, mensaje, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
+    // Guarda los datos en los archivos CSV despues de cada cambio.
+    // Si no se puede guardar, se avisa al usuario y el programa sigue abierto.
+    private void guardarCambios() {
+        try {
+            archivo.guardar(gestor);
+        } catch (IOException ex) {
+            mostrarError("No se pudieron guardar los cambios: " + ex.getMessage());
+        }
+    }
+
     private void info(String mensaje) {
         JOptionPane.showMessageDialog(this, mensaje);
     }
@@ -118,6 +131,7 @@ public class VentanaPrincipal extends JFrame {
         LocalDate f = Formato.leerFecha(fecha.getText());
         Entrega e = gestor.registrarEntrega(cliente.getText(), direccion.getText(), descripcion.getText(),
                 f, (Prioridad) prioridad.getSelectedItem());
+        guardarCambios();
         refrescarTabla();
         info("Entrega " + e.getId() + " registrada");
     }
@@ -138,6 +152,7 @@ public class VentanaPrincipal extends JFrame {
 
     private void asignar() {
         Colaborador c = gestor.asignarResponsable(idSeleccionado());
+        guardarCambios();
         refrescarTabla();
         info("Asignada a " + c);
     }
@@ -148,6 +163,7 @@ public class VentanaPrincipal extends JFrame {
                 "Cambiar estado", JOptionPane.QUESTION_MESSAGE, null, EstadoEntrega.values(), null);
         if (nuevo == null) return;
         gestor.cambiarEstado(id, nuevo);
+        guardarCambios();
         refrescarTabla();
         info("Estado actualizado a " + nuevo);
     }
@@ -158,6 +174,7 @@ public class VentanaPrincipal extends JFrame {
                 "Cambiar prioridad", JOptionPane.QUESTION_MESSAGE, null, Prioridad.values(), null);
         if (p == null) return;
         gestor.cambiarPrioridad(id, p);
+        guardarCambios();
         refrescarTabla();
         info("Prioridad actualizada a " + p);
     }
@@ -167,6 +184,7 @@ public class VentanaPrincipal extends JFrame {
         String texto = JOptionPane.showInputDialog(this, "Nueva fecha (dd/mm/aaaa):");
         if (texto == null) return;
         gestor.reprogramar(id, Formato.leerFecha(texto));
+        guardarCambios();
         refrescarTabla();
         info("Entrega reprogramada");
     }

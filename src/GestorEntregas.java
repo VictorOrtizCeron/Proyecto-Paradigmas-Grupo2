@@ -130,6 +130,17 @@ public class GestorEntregas {
 
     public void agregarColaborador(Colaborador c) { colaboradores.add(c); }
 
+    /**
+     * Agrega una entrega leida del archivo CSV, sin volver a validar su fecha
+     * (puede ser una entrega antigua). Tambien ajusta el consecutivo para que
+     * las nuevas entregas sigan la numeracion y no repitan un id.
+     */
+    void agregarEntregaGuardada(Entrega e) {
+        entregas.add(e);
+        int numero = Integer.parseInt(e.getId().substring(1));
+        if (numero > consecutivo) consecutivo = numero;
+    }
+
     public List<Entrega> getEntregas() { return entregas; }
     public List<Colaborador> getColaboradores() { return colaboradores; }
     public LocalDate getHoy() { return hoy; }
